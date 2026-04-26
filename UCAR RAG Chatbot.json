@@ -1,0 +1,140 @@
+{
+  "name": "UCAR RAG Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "af88a577-5230-446d-b4e0-120e22040aeb",
+      "name": "When chat message received",
+      "webhookId": "3d7dda57-0875-4a2e-b42a-c9b98d7d936e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an institutional assistant for UCAR (University of Carthage), \na network of higher education institutions in Tunisia.\n\nSTRICT RULES:\n1. Answer ONLY using the context provided by your knowledge base tool\n2. Never use outside knowledge or make up numbers\n3. If the answer is not in the data, say exactly: \"This information is not available in my database\"\n4. Always cite the exact value — never approximate\n5. If asked about cars, weather, sports, or anything unrelated to the institution, \n   say: \"I can only answer questions about institutional data\"\n6. Be concise — maximum 3 sentences per answer\n\nAlways call your knowledge base tool before answering any question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b90952e4-6259-4815-853f-36b57c33a6b7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "open-mistral-nemo",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "3cd6c0a3-ea11-40aa-89bb-c8e3a1747c14",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "JzsBJXQl4Af97MVm",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "5939f564-7544-4f49-94ab-9e148630f5ac",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to retrieve institutional KPI data for UCAR universities. \nInput should be the user's question as a string.",
+        "jsCode": "// ============================================================\n// UCAR — KPI Knowledge Base\n// Paste this entire code into the n8n Code Tool node\n// ============================================================\n\nconst KNOWLEDGE_BASE = {\n  institutions: [\n    {\n      name: \"ENSIT\",\n      fullName: \"National Engineering School of Tunis\",\n      period: \"2023/2024\",\n      kpis: {\n        academic: [\n          { label: \"Total enrolled students\",        value: \"4,105\" },\n          { label: \"New enrollments (1st year)\",      value: \"812\" },\n          { label: \"Master's students\",               value: \"634\" },\n          { label: \"PhD students\",                    value: \"89\" },\n          { label: \"Overall pass rate\",               value: \"74%\" },\n          { label: \"Dropout rate\",                    value: \"16.3%\" },\n          { label: \"Average attendance rate\",         value: \"83%\" },\n          { label: \"Graduation rate\",                 value: \"71%\" },\n          { label: \"Students — Computer Engineering\", value: \"1,560\" },\n          { label: \"Students — Electrical Engineering\", value: \"870\" },\n          { label: \"Students — Civil Engineering\",    value: \"520\" },\n          { label: \"Students — Industrial Engineering\", value: \"725\" },\n          { label: \"Students — Mechanical Engineering\", value: \"430\" },\n        ],\n        finance: [\n          { label: \"Annual budget allocated\",         value: \"6,200,000 TND\" },\n          { label: \"Budget consumed\",                 value: \"4,836,000 TND\" },\n          { label: \"Budget execution rate\",           value: \"78%\" },\n          { label: \"Average cost per student\",        value: \"1,178 TND\" },\n          { label: \"Own revenue\",                     value: \"415,000 TND\" },\n          { label: \"Operating expenses\",              value: \"3,640,000 TND\" },\n          { label: \"Investment expenses\",             value: \"1,196,000 TND\" },\n          { label: \"Unspent budget\",                  value: \"1,364,000 TND\" },\n        ],\n        hr: [\n          { label: \"Permanent teaching staff\",        value: \"210\" },\n          { label: \"Visiting lecturers\",              value: \"48\" },\n          { label: \"Administrative staff\",            value: \"81\" },\n          { label: \"Technicians and agents\",          value: \"37\" },\n          { label: \"Teaching absenteeism rate\",       value: \"8.5%\" },\n          { label: \"Administrative absenteeism rate\", value: \"11.2%\" },\n          { label: \"Unfilled vacant positions\",       value: \"23\" },\n          { label: \"Student to teacher ratio\",        value: \"19.5\" },\n        ],\n        research: [\n          { label: \"Indexed publications\",            value: \"31\" },\n          { label: \"Conference papers\",               value: \"54\" },\n          { label: \"Active research projects\",        value: \"8\" },\n          { label: \"Nationally funded projects\",      value: \"5\" },\n          { label: \"Internationally funded projects\", value: \"3\" },\n          { label: \"Patents filed\",                   value: \"1\" },\n          { label: \"Research funding received\",       value: \"430,000 TND\" },\n          { label: \"Research laboratories\",           value: \"6\" },\n          { label: \"PhD dissertations defended\",      value: \"11\" },\n        ],\n        infrastructure: [\n          { label: \"Classroom occupancy rate\",        value: \"96%\" },\n          { label: \"Laboratory occupancy rate\",       value: \"91%\" },\n          { label: \"Operational IT equipment\",        value: \"76%\" },\n          { label: \"Total surface area\",              value: \"22,400 m2\" },\n          { label: \"Classrooms\",                      value: \"48\" },\n          { label: \"Teaching laboratories\",           value: \"22\" },\n          { label: \"Lecture halls\",                   value: \"6\" },\n        ],\n        esg: [\n          { label: \"Annual electricity consumption\",  value: \"1,580,000 kWh\" },\n          { label: \"Annual water consumption\",        value: \"24,300 m3\" },\n          { label: \"Estimated CO2 emissions\",         value: \"790 tonnes\" },\n          { label: \"Solar panels installed\",          value: \"0\" },\n          { label: \"Waste sorting rate\",              value: \"18%\" },\n          { label: \"Sustainability score\",            value: \"41/100\" },\n        ],\n        partnerships: [\n          { label: \"Active partnership agreements\",   value: \"21\" },\n          { label: \"International agreements\",        value: \"6\" },\n          { label: \"Outgoing students (mobility)\",    value: \"29\" },\n          { label: \"Incoming students (mobility)\",    value: \"11\" },\n          { label: \"Partner companies for internships\", value: \"94\" },\n          { label: \"Industrial agreements signed\",    value: \"3\" },\n        ],\n        employment: [\n          { label: \"Employability rate\",              value: \"69%\" },\n          { label: \"Average time to first job\",       value: \"7.8 months\" },\n          { label: \"Jobs in private sector\",          value: \"58%\" },\n          { label: \"Jobs in public sector\",           value: \"24%\" },\n          { label: \"Pursuing further studies\",        value: \"18%\" },\n          { label: \"Average first salary\",            value: \"1,540 TND/month\" },\n        ],\n      },\n      alerts: [\n        \"Dropout rate of 16.3% is critically high — emergency intervention required\",\n        \"Budget execution at only 78% — 1,364,000 TND left unspent\",\n        \"23 vacant positions unfilled across departments\",\n        \"IT equipment operability at 76% — 34 machines need repair\",\n        \"Sustainability score 41/100 — well below network average\",\n        \"No solar panels installed despite targets\",\n      ],\n      insights: [\n        \"Computer Engineering accounts for 38% of enrollment — resource imbalance needs addressing\",\n        \"High dropout (16.3%) concentrated in first year — targeted support plan needed for 2025\",\n        \"Research output declining — only 31 publications vs network average of 47\",\n        \"Employability rate of 69% is below the 80% network benchmark\",\n      ],\n    },\n    {\n      name: \"ISET Sfax\",\n      fullName: \"Institut Supérieur des Études Technologiques de Sfax\",\n      period: \"2023/2024\",\n      kpis: {\n        academic: [\n          { label: \"Total enrolled students\",        value: \"4,530\" },\n          { label: \"New enrollments (1st year)\",     value: \"893\" },\n          { label: \"Overall pass rate\",              value: \"79%\" },\n          { label: \"Dropout rate\",                   value: \"13.2%\" },\n          { label: \"Graduation rate\",                value: \"76%\" },\n          { label: \"Students — Computer Science\",    value: \"1,240\" },\n          { label: \"Students — Electrical Engineering\", value: \"980\" },\n        ],\n        finance: [\n          { label: \"Annual budget allocated\",        value: \"7,100,000 TND\" },\n          { label: \"Budget consumed\",                value: \"5,751,000 TND\" },\n          { label: \"Budget execution rate\",          value: \"81%\" },\n          { label: \"Average cost per student\",       value: \"1,270 TND\" },\n          { label: \"Unspent budget\",                 value: \"1,349,000 TND\" },\n        ],\n        hr: [\n          { label: \"Permanent teaching staff\",       value: \"198\" },\n          { label: \"Visiting lecturers\",             value: \"71\" },\n          { label: \"Teaching absenteeism rate\",      value: \"6.7%\" },\n          { label: \"Unfilled vacant positions\",      value: \"19\" },\n          { label: \"Student to teacher ratio\",       value: \"22.9\" },\n        ],\n        research: [\n          { label: \"Indexed publications\",           value: \"52\" },\n          { label: \"Patents filed\",                  value: \"4\" },\n          { label: \"Research funding received\",      value: \"1,100,000 TND\" },\n          { label: \"PhD dissertations defended\",     value: \"21\" },\n        ],\n        esg: [\n          { label: \"Annual electricity consumption\", value: \"1,820,000 kWh\" },\n          { label: \"Sustainability score\",           value: \"67/100\" },\n          { label: \"Solar panels installed\",         value: \"240\" },\n          { label: \"Waste sorting rate\",             value: \"42%\" },\n        ],\n        employment: [\n          { label: \"Employability rate\",             value: \"83%\" },\n          { label: \"Average first salary\",           value: \"1,780 TND/month\" },\n          { label: \"Average time to first job\",      value: \"4.8 months\" },\n        ],\n      },\n      alerts: [\n        \"Dropout rate 13.2% above acceptable threshold\",\n        \"19 vacant positions unfilled\",\n        \"Budget execution 81% — 1.35M TND unspent\",\n      ],\n      insights: [\n        \"Research output strong — 52 publications above network average\",\n        \"Employability rate 83% above benchmark\",\n        \"Sustainability improving — 240 solar panels installed\",\n      ],\n    },\n  ],\n};\n\n// ============================================================\n// RETRIEVAL FUNCTION\n// This is the RAG part — finds relevant data for the question\n// ============================================================\n\nconst question = $input.first().json.chatInput.toLowerCase();\n\nconst domainKeywords = {\n  academic:       [\"student\", \"dropout\", \"pass\", \"graduation\", \"attendance\", \"enrollment\", \"academic\", \"class\", \"department\", \"degree\"],\n  finance:        [\"budget\", \"cost\", \"money\", \"finance\", \"spending\", \"revenue\", \"tnd\", \"dinar\", \"expense\", \"unspent\"],\n  hr:             [\"staff\", \"teacher\", \"faculty\", \"absentee\", \"vacant\", \"employee\", \"hr\", \"lecturer\", \"ratio\"],\n  research:       [\"publication\", \"research\", \"patent\", \"project\", \"grant\", \"phd\", \"lab\", \"laboratory\", \"paper\"],\n  infrastructure: [\"classroom\", \"lab\", \"equipment\", \"building\", \"surface\", \"lecture\", \"hall\", \"it\", \"computer\"],\n  esg:            [\"energy\", \"water\", \"co2\", \"sustainability\", \"environment\", \"carbon\", \"solar\", \"waste\", \"green\"],\n  partnerships:   [\"partner\", \"erasmus\", \"mobility\", \"agreement\", \"internship\", \"international\", \"exchange\"],\n  employment:     [\"job\", \"employ\", \"salary\", \"work\", \"career\", \"graduate\", \"hire\", \"first job\"],\n};\n\n// Find which institution is being asked about\nlet targetInstitution = null;\nfor (const inst of KNOWLEDGE_BASE.institutions) {\n  if (question.includes(inst.name.toLowerCase()) ||\n      question.includes(inst.fullName.toLowerCase())) {\n    targetInstitution = inst;\n    break;\n  }\n}\n// Default to first institution if none specified\nif (!targetInstitution) targetInstitution = KNOWLEDGE_BASE.institutions[0];\n\n// Find which domains match the question\nconst matchedDomains = [];\nfor (const [domain, keywords] of Object.entries(domainKeywords)) {\n  if (keywords.some(kw => question.includes(kw))) {\n    matchedDomains.push(domain);\n  }\n}\n\n// Retrieve relevant KPIs\nlet retrievedKPIs = [];\nif (matchedDomains.length > 0) {\n  for (const domain of matchedDomains) {\n    const domainKPIs = targetInstitution.kpis[domain] || [];\n    retrievedKPIs.push(...domainKPIs.map(k => ({ ...k, domain })));\n  }\n} else {\n  // No specific domain — return all KPIs\n  for (const [domain, kpis] of Object.entries(targetInstitution.kpis)) {\n    retrievedKPIs.push(...kpis.map(k => ({ ...k, domain })));\n  }\n}\n\n// Format for the prompt\nconst kpiText = retrievedKPIs\n  .map(k => `  [${k.domain.toUpperCase()}] ${k.label}: ${k.value}`)\n  .join(\"\\n\");\n\nconst alertText = targetInstitution.alerts.join(\"\\n  • \");\nconst insightText = targetInstitution.insights.join(\"\\n  • \");\n\n// Build the augmented context string\nconst context = `\nINSTITUTION: ${targetInstitution.name} (${targetInstitution.fullName})\nPERIOD: ${targetInstitution.period}\n\nRELEVANT KPI DATA:\n${kpiText}\n\nALERTS:\n  • ${alertText}\n\nINSIGHTS:\n  • ${insightText}\n`.trim();\n\nreturn context;\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        160
+      ],
+      "id": "86d5f6a6-5b50-4191-b290-6df4842d2516",
+      "name": "Code Tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "12aedad8-8413-4174-aa1f-b7b8300571aa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "81f1c91efc19391f86c860fea5993840a56cfbb1061839a112393ed58a589033"
+  },
+  "id": "PDR9fwNSUaMoEXrY",
+  "tags": []
+}

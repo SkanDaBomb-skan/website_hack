@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="UCAR Intelligent Control Tower — AI-powered university management platform for the University of Carthage" />
+  <title>UCAR Control Tower — Intelligent University Management</title>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/design-system.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/charts.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>" />
+
+  <style>
+    /* Loading Screen */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .loading-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #1B365D, #465F88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 24px;
+      animation: bounceIn 0.8s ease-out;
+    }
+    .loading-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+      animation: fadeInUp 0.6s ease-out 0.2s both;
+    }
+    .loading-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      color: #64748b;
+      margin-bottom: 32px;
+      animation: fadeInUp 0.6s ease-out 0.4s both;
+    }
+    .loading-bar {
+      width: 200px;
+      height: 6px;
+      background: rgba(0,0,0,0.05);
+      border-radius: 999px;
+      overflow: hidden;
+      animation: fadeIn 0.6s ease-out 0.6s both;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1B365D, #465F88);
+      border-radius: 999px;
+      animation: loadProgress 1.2s ease-out 0.8s forwards;
+    }
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      50% { width: 70%; }
+      100% { width: 100%; }
+    }
+
+    /* New Login Layout Styles */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at top left, rgba(27, 54, 93, 0.15), transparent 50%),
+                  radial-gradient(ellipse at bottom right, rgba(245, 158, 11, 0.12), transparent 50%),
+                  linear-gradient(180deg, #f8fafc, #f1f5f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+      overflow-y: auto;
+    }
+    .login-grid-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      padding: 3rem 1.5rem;
+      min-height: 100vh;
+      align-items: center;
+    }
+    @media(min-width: 1024px) {
+      .login-grid-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    /* Brand Panel */
+    .login-brand-panel {
+      animation: fadeInUp 0.8s ease-out;
+    }
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid var(--border-primary);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+    }
+    .login-hero-text h1 {
+      font-size: 3rem;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+    @media(min-width: 640px) {
+      .login-hero-text h1 { font-size: 3.75rem; }
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-amber));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .login-hero-text p {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 36rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    .login-stats {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media(min-width: 640px) {
+      .login-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid var(--border-primary);
+      border-radius: 12px;
+      padding: 1rem;
+      backdrop-filter: blur(8px);
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Auth Card */
+    .login-auth-section {
+      display: flex;
+      justify-content: center;
+      animation: scaleIn 0.8s ease-out;
+    }
+    @media(min-width: 1024px) {
+      .login-auth-section { justify-content: flex-end; }
+    }
+    .login-auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-primary);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px -25px rgba(27, 54, 93, 0.35);
+    }
+    .auth-card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 1.5rem;
+    }
+    .auth-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-blue), #2B4E80);
+      box-shadow: 0 0 30px rgba(27, 54, 93, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .auth-subtitle {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .auth-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .login-auth-card h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .auth-description {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+    .input-with-icon {
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 20px;
+      pointer-events: none;
+    }
+    .input-with-icon .form-input {
+      padding-left: 40px;
+      height: 48px;
+    }
+    .bypass-divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 1.5rem 0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .bypass-divider::before, .bypass-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--border-primary);
+    }
+    .bypass-divider span {
+      padding: 0 10px;
+    }
+    .btn-large {
+      height: 48px;
+      width: 100%;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-blue), #2B4E80);
+      box-shadow: 0 4px 14px rgba(27, 54, 93, 0.25);
+      border: none;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    .btn-large:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 6px 20px rgba(27, 54, 93, 0.35);
+    }
+    .auth-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .notice-icon {
+      color: var(--accent-emerald-dark);
+      font-size: 18px;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loading-logo">U</div>
+    <div class="loading-title">UCAR Control Tower</div>
+    <div class="loading-sub">Initializing Intelligent Platform...</div>
+    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+  </div>
+
+  <!-- Login Screen -->
+  <div class="login-screen" id="login-screen" style="display:none">
+    <div class="login-grid-container">
+      
+      <!-- Brand panel -->
+      <section class="login-brand-panel">
+        <div class="login-badge">
+          <span class="material-symbols-outlined" style="font-size:16px;color:var(--accent-amber)">auto_awesome</span>
+          University of Carthage — Unified Governance Portal
+        </div>
+        <div class="login-hero-text">
+          <h1>One platform for <span class="text-gradient">30+ institutions</span></h1>
+          <p>UCAR connects every affiliated institution under a single, secure digital governance layer — eliminating fragmentation, reducing operational friction, and giving leadership real-time visibility.</p>
+        </div>
+        <div class="login-stats">
+          <div class="stat-box">
+            <div class="stat-value">30+</div>
+            <div class="stat-label">Institutions</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">Unified</div>
+            <div class="stat-label">Governance layers</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">End-to-end</div>
+            <div class="stat-label">Encryption</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auth card -->
+      <section class="login-auth-section">
+        <div class="login-auth-card">
+          <div class="auth-card-header">
+            <div class="auth-icon">
+              <span class="material-symbols-outlined">school</span>
+            </div>
+            <div>
+              <div class="auth-subtitle">UCAR Portal</div>
+              <div class="auth-title">Secure sign in</div>
+            </div>
+          </div>
+
+          <h2>Enter your email</h2>
+          <p class="auth-description">We'll send a 6-digit verification code to your inbox. Any email address works.</p>
+
+          <div class="login-form">
+            <div class="form-group" style="margin-bottom:1rem">
+              <label class="form-label">Email address</label>
+              <div class="input-with-icon">
+                <span class="material-symbols-outlined input-icon">mail</span>
+                <input class="form-input" id="login-email" type="email" placeholder="you@institution.tn" value="admin@ucar.tn" />
+              </div>
+            </div>
+
+            <!-- Bypass section as requested -->
+            <div class="bypass-divider"><span>OR BYPASS LOGIN</span></div>
+            
+            <div class="form-group" style="margin-bottom:1rem">
+              <label class="form-label">Select Role</label>
+              <select class="form-input form-select" id="login-role" style="height:48px">
+                <option value="ucar_admin">👑 UCAR Administrator — Full Access</option>
+                <option value="institution_user">🏛️ Institution User — Limited Access</option>
+              </select>
+            </div>
+            <div class="form-group" id="institution-select-group" style="display:none;margin-bottom:1rem">
+              <label class="form-label">Select Institution</label>
+              <select class="form-input form-select" id="login-institution" style="height:48px"></select>
+            </div>
+
+            <button class="btn-large" onclick="Auth.login()">
+              Continue <span class="material-symbols-outlined" style="font-size:18px;margin-left:8px">arrow_forward</span>
+            </button>
+
+            <div class="auth-notice">
+              <span class="material-symbols-outlined notice-icon">verified_user</span>
+              <span>Secure, role-based access control. All actions are audited server-side.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- App Root -->
+  <div class="app" id="app" style="display:none"></div>
+
+  <!-- Scripts (order matters) -->
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/comparison.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/workflow.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // Hide loading screen after app initializes
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('loading-screen');
+        if (loader) loader.classList.add('hidden');
+        setTimeout(() => {
+          if (loader) loader.remove();
+          // Show login screen
+          document.getElementById('login-screen').style.display = 'flex';
+        }, 500);
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

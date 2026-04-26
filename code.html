@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AdminPortal - Senior Management Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#3e4a41",
+                        "inverse-on-surface": "#f0f1f2",
+                        "tertiary": "#18231c",
+                        "surface-dim": "#d9dadb",
+                        "tertiary-fixed": "#d9e6da",
+                        "error": "#ba1a1a",
+                        "outline": "#74777f",
+                        "secondary": "#106d20",
+                        "primary-container": "#1b365d",
+                        "on-primary-fixed": "#001b3d",
+                        "background": "#f8f9fa",
+                        "on-secondary-fixed": "#002204",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "surface-container-low": "#f3f4f5",
+                        "inverse-primary": "#aec7f7",
+                        "on-secondary": "#ffffff",
+                        "outline-variant": "#c4c6cf",
+                        "surface-tint": "#465f88",
+                        "primary-fixed": "#d6e3ff",
+                        "tertiary-container": "#2d3931",
+                        "on-surface": "#191c1d",
+                        "on-surface-variant": "#44474e",
+                        "on-tertiary-fixed": "#131e17",
+                        "tertiary-fixed-dim": "#bdcabe",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#9df898",
+                        "surface": "#f8f9fa",
+                        "on-primary-container": "#87a0cd",
+                        "surface-bright": "#f8f9fa",
+                        "on-secondary-container": "#1a7425",
+                        "secondary-fixed": "#9df898",
+                        "secondary-fixed-dim": "#82db7e",
+                        "surface-container-high": "#e7e8e9",
+                        "primary-fixed-dim": "#aec7f7",
+                        "surface-variant": "#e1e3e4",
+                        "on-primary-fixed-variant": "#2e476f",
+                        "on-tertiary-container": "#96a298",
+                        "inverse-surface": "#2e3132",
+                        "primary": "#002046",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#005312",
+                        "on-background": "#191c1d",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "24px",
+                        "gutter": "24px",
+                        "margin": "40px",
+                        "touch-target-min": "48px",
+                        "stack-lg": "48px",
+                        "stack-sm": "12px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Public Sans"],
+                        "body-md": ["Public Sans"],
+                        "headline-lg": ["Public Sans"],
+                        "label-md": ["Public Sans"],
+                        "body-lg": ["Public Sans"],
+                        "label-lg": ["Public Sans"],
+                        "headline-md": ["Public Sans"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "body-md": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.25", "fontWeight": "700"}],
+                        "label-md": ["16px", {"lineHeight": "1.4", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "body-lg": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-lg": ["18px", {"lineHeight": "1.4", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f8f9fa;
+            color: #191c1d;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased">
+<!-- Sidebar Navigation Shell -->
+<div class="fixed left-0 top-0 h-screen w-72 bg-slate-50 border-r border-slate-200 flex flex-col py-6 gap-2 font-['Public_Sans'] text-base font-semibold no-shadow">
+<div class="px-8 mb-10">
+<h1 class="text-xl font-black text-[#1B365D]">Admin Console</h1>
+<p class="text-slate-500 font-medium text-sm">Senior Management</p>
+</div>
+<nav class="flex-1">
+<div class="bg-white text-[#1B365D] border-l-4 border-[#1B365D] shadow-sm flex items-center px-8 py-4 gap-4 cursor-pointer active:opacity-80 transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</div>
+<div class="text-slate-600 hover:text-[#1B365D] hover:bg-white hover:pl-10 flex items-center px-8 py-4 gap-4 cursor-pointer active:opacity-80 transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+<span>Assistant</span>
+</div>
+<div class="text-slate-600 hover:text-[#1B365D] hover:bg-white hover:pl-10 flex items-center px-8 py-4 gap-4 cursor-pointer active:opacity-80 transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span>Workflows</span>
+</div>
+<div class="text-slate-600 hover:text-[#1B365D] hover:bg-white hover:pl-10 flex items-center px-8 py-4 gap-4 cursor-pointer active:opacity-80 transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span>Reports</span>
+</div>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full bg-[#1B365D] text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-md hover:bg-opacity-90 transition-all touch-target-min">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>New Task</span>
+</button>
+</div>
+</div>
+<!-- Main Content Canvas -->
+<main class="ml-72 min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="bg-white border-b border-slate-200 h-20 shadow-sm flex justify-between items-center px-margin sticky top-0 z-10">
+<div class="flex items-center gap-stack-md w-1/2">
+<div class="relative w-full max-w-md">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 material-symbols-outlined" data-icon="search">search</span>
+<input class="w-full pl-12 pr-4 h-12 bg-slate-50 border-2 border-slate-200 rounded-full focus:outline-none focus:border-[#1B365D] font-body-md" placeholder="Search system data..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="p-2 rounded-full hover:bg-slate-50 cursor-pointer relative">
+<span class="material-symbols-outlined text-slate-600" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</div>
+<div class="flex items-center gap-3 pl-4 border-l border-slate-200 cursor-pointer hover:opacity-80 transition-opacity">
+<div class="text-right">
+<p class="font-label-md text-[#1B365D]">Dr. Aris Thorne</p>
+<p class="text-xs text-slate-500 font-medium">Administrator</p>
+</div>
+<img alt="Administrator profile" class="w-10 h-10 rounded-full object-cover" data-alt="professional portrait of a senior administrator in a neutral studio setting with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV4ZpXlE8-BBZPJB7nuAGyll-qW5k-QSD_sGCfUQOuJc5zHn_QBVJl8FHidG-1r2jczmgqvLKR4MzCLgSVbwVTk5mo9KKHGQpLM2Cq0SjzuDtKx1mKegC-UeZ7rnQYw6IlilGgUDOrQfv0yXbF8MHUvk4dET4HCG8JJ6ClPnktpEKf2pfhAEpwdKtybf7IoMsl7AtCjUTcIqJr62abs5d_SNxL6eILzOJi8jyl7cNLAZeGUkLbpFh9w9D3JGyCqZsdH_JYelTmOBE"/>
+</div>
+</div>
+</header>
+<!-- Dashboard Body -->
+<div class="p-margin max-w-7xl mx-auto space-y-stack-lg">
+<!-- Alert Section -->
+<section>
+<div class="bg-secondary-container bg-opacity-30 border border-secondary text-on-secondary-container p-stack-md rounded-[1.5rem] flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-stack-md">
+<div class="w-14 h-14 bg-secondary text-white rounded-full flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-3xl" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<h2 class="font-headline-md text-[#002046]">Everything is Normal</h2>
+<p class="font-body-md opacity-80">All campus systems and financial indicators are within expected parameters.</p>
+</div>
+</div>
+<button class="px-stack-md py-3 bg-white text-secondary font-bold rounded-lg border border-secondary-fixed shadow-sm hover:bg-secondary-fixed transition-colors">
+                        View System Logs
+                    </button>
+</div>
+</section>
+<!-- KPI Bento Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Academic Performance -->
+<div class="lg:col-span-8 bg-white p-8 rounded-[1.5rem] shadow-sm border border-slate-100 flex flex-col gap-6">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-md text-primary">Academic Performance</h3>
+<p class="text-slate-500 font-medium">Current Semester Average vs Targets</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 text-4xl" data-icon="school">school</span>
+</div>
+<div class="flex items-end gap-4 h-64 mt-4">
+<!-- Simple Visual Bar Chart -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full bg-slate-100 rounded-t-lg h-[60%] hover:bg-primary-container transition-all cursor-help relative group">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">74%</div>
+</div>
+<span class="text-xs font-bold text-slate-400">HUM</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full bg-primary-container rounded-t-lg h-[85%] relative">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-xs px-2 py-1 rounded">89%</div>
+</div>
+<span class="text-xs font-bold text-slate-400">STEM</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full bg-slate-100 rounded-t-lg h-[45%] hover:bg-primary-container transition-all cursor-help relative group">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">62%</div>
+</div>
+<span class="text-xs font-bold text-slate-400">ARTS</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full bg-slate-100 rounded-t-lg h-[70%] hover:bg-primary-container transition-all cursor-help relative group">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">78%</div>
+</div>
+<span class="text-xs font-bold text-slate-400">MED</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full bg-slate-100 rounded-t-lg h-[55%] hover:bg-primary-container transition-all cursor-help relative group">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">68%</div>
+</div>
+<span class="text-xs font-bold text-slate-400">LAW</span>
+</div>
+</div>
+</div>
+<!-- Budget Status -->
+<div class="lg:col-span-4 bg-white p-8 rounded-[1.5rem] shadow-sm border border-slate-100 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-[#1B365D] bg-primary-fixed p-3 rounded-2xl" data-icon="account_balance_wallet" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<span class="text-secondary font-bold text-sm bg-secondary-container px-3 py-1 rounded-full">+4.2%</span>
+</div>
+<h3 class="font-headline-md text-primary">Budget Status</h3>
+<p class="text-headline-lg font-bold text-[#1B365D] mt-2">$24.8M</p>
+<p class="text-slate-500 font-medium">Available Operating Funds</p>
+</div>
+<!-- Line Chart Visual -->
+<div class="w-full h-24 mt-8 flex items-end gap-1">
+<div class="flex-1 bg-[#1B365D] opacity-20 h-8 rounded-sm"></div>
+<div class="flex-1 bg-[#1B365D] opacity-30 h-12 rounded-sm"></div>
+<div class="flex-1 bg-[#1B365D] opacity-40 h-10 rounded-sm"></div>
+<div class="flex-1 bg-[#1B365D] opacity-60 h-16 rounded-sm"></div>
+<div class="flex-1 bg-[#1B365D] opacity-80 h-14 rounded-sm"></div>
+<div class="flex-1 bg-[#1B365D] h-20 rounded-sm"></div>
+</div>
+</div>
+<!-- HR Overview -->
+<div class="lg:col-span-4 bg-white p-8 rounded-[1.5rem] shadow-sm border border-slate-100 flex flex-col">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-headline-md text-primary">HR Overview</h3>
+<span class="material-symbols-outlined text-slate-300" data-icon="group">group</span>
+</div>
+<div class="space-y-6">
+<div class="flex items-center justify-between">
+<span class="text-slate-600 font-medium">Total Staff</span>
+<span class="font-bold text-xl">1,240</span>
+</div>
+<div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[85%] rounded-full"></div>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-4">
+<div class="bg-slate-50 p-4 rounded-xl">
+<p class="text-xs font-bold text-slate-400 uppercase">Retention</p>
+<p class="text-lg font-bold text-[#1B365D]">94.2%</p>
+</div>
+<div class="bg-slate-50 p-4 rounded-xl">
+<p class="text-xs font-bold text-slate-400 uppercase">Openings</p>
+<p class="text-lg font-bold text-[#1B365D]">18</p>
+</div>
+</div>
+</div>
+</div>
+<!-- ESG Sustainability -->
+<div class="lg:col-span-8 bg-[#1B365D] p-8 rounded-[1.5rem] shadow-xl text-white relative overflow-hidden">
+<!-- Decorative background element -->
+<div class="absolute right-[-5%] bottom-[-10%] opacity-10">
+<span class="material-symbols-outlined text-[200px]" data-icon="eco">eco</span>
+</div>
+<div class="relative z-10 h-full flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-md text-on-primary-container">ESG Sustainability</h3>
+<p class="opacity-70">Environmental &amp; Social Governance Score</p>
+</div>
+<div class="bg-white/10 p-4 rounded-2xl backdrop-blur-md">
+<p class="text-3xl font-black">A+</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-md mt-8">
+<div class="bg-white/5 p-6 rounded-2xl border border-white/10">
+<p class="text-xs font-bold opacity-60 mb-2 uppercase tracking-widest">Energy Sav.</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">22%</span>
+<span class="material-symbols-outlined text-secondary-fixed text-sm" data-icon="trending_up">trending_up</span>
+</div>
+</div>
+<div class="bg-white/5 p-6 rounded-2xl border border-white/10">
+<p class="text-xs font-bold opacity-60 mb-2 uppercase tracking-widest">Social Imp.</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">88/100</span>
+</div>
+</div>
+<div class="bg-white/5 p-6 rounded-2xl border border-white/10">
+<p class="text-xs font-bold opacity-60 mb-2 uppercase tracking-widest">Waste Red.</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">14t</span>
+<span class="material-symbols-outlined text-secondary-fixed text-sm" data-icon="trending_down">trending_down</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Focus Tasks / Bottom Section -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="bg-white p-8 rounded-[1.5rem] shadow-sm border border-slate-100">
+<h3 class="font-headline-md text-primary mb-6">Critical Approvals</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-4 p-4 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer group">
+<div class="w-12 h-12 bg-primary-fixed text-primary rounded-full flex items-center justify-center font-bold">QF</div>
+<div class="flex-1">
+<p class="font-bold text-[#1B365D]">Q3 Financial Audit</p>
+<p class="text-sm text-slate-500">Requires Dean's Signature</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</div>
+<div class="flex items-center gap-4 p-4 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer group">
+<div class="w-12 h-12 bg-secondary-fixed text-on-secondary-container rounded-full flex items-center justify-center font-bold">HR</div>
+<div class="flex-1">
+<p class="font-bold text-[#1B365D]">New Faculty Hire</p>
+<p class="text-sm text-slate-500">Dept of Computational Science</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+</div>
+<div class="bg-white p-8 rounded-[1.5rem] shadow-sm border border-slate-100">
+<h3 class="font-headline-md text-primary mb-6">Upcoming Milestones</h3>
+<div class="relative pl-8 border-l-2 border-slate-100 space-y-8 py-2">
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-[#1B365D] border-4 border-white shadow-sm"></div>
+<p class="text-xs font-bold text-primary-container">OCTOBER 14</p>
+<p class="font-bold text-[#1B365D]">Board of Trustees Annual Meeting</p>
+</div>
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-slate-300 border-4 border-white shadow-sm"></div>
+<p class="text-xs font-bold text-slate-400">OCTOBER 28</p>
+<p class="font-bold text-[#1B365D]">Campus Infrastructure Expansion Phase 1</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>
