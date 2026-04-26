@@ -6,44 +6,33 @@
 const DataEngine = (() => {
   // All UCAR Institutions (30+)
   const institutions = [
-    // Engineering Schools
-    { id: 'enit', name: 'ENIT', fullName: "École Nationale d'Ingénieurs de Tunis", type: 'Engineering', color: '#1B365D' },
-    { id: 'ensi', name: 'ENSI', fullName: "École Nationale des Sciences de l'Informatique", type: 'Computer Science', color: '#465F88' },
-    { id: 'ensit', name: 'ENSIT', fullName: "École Nationale Supérieure d'Ingénieurs de Tunis", type: 'Engineering', color: '#06b6d4' },
-    { id: 'enicarthage', name: 'ENICarthage', fullName: "École Nationale d'Ingénieurs de Carthage", type: 'Engineering', color: '#0d9488' },
-    // Faculties
-    { id: 'fsjegj', name: 'FSJEGJ', fullName: 'Faculté des Sciences Juridiques de Jendouba', type: 'Law', color: '#f59e0b' },
-    { id: 'fsbjz', name: 'FSBJZ', fullName: 'Faculté des Sciences de Bizerte', type: 'Sciences', color: '#10b981' },
-    { id: 'fstsbz', name: 'FSTSBZ', fullName: 'Faculté des Sciences de Tunis - El Manar', type: 'Sciences', color: '#34d399' },
-    { id: 'fdsp', name: 'FDSP', fullName: 'Faculté de Droit et des Sciences Politiques de Tunis', type: 'Law', color: '#818cf8' },
-    { id: 'fshs', name: 'FSHS', fullName: 'Faculté des Sciences Humaines et Sociales de Tunis', type: 'Humanities', color: '#a78bfa' },
-    { id: 'fmdt', name: 'FMDT', fullName: 'Faculté de Médecine Dentaire de Monastir', type: 'Medicine', color: '#f43f5e' },
-    // Higher Institutes
-    { id: 'issat', name: 'ISSAT', fullName: "Institut Supérieur des Sciences Appliquées de Tebourba", type: 'Applied Sciences', color: '#ef4444' },
-    { id: 'isbst', name: 'ISBST', fullName: 'Institut Supérieur de Biotechnologie de Sidi Thabet', type: 'Biotechnology', color: '#ec4899' },
-    { id: 'issep', name: 'ISSEP', fullName: "Institut Supérieur du Sport et de l'Éducation Physique", type: 'Sports', color: '#14b8a6' },
-    { id: 'iscae', name: 'ISCAE', fullName: 'Institut Supérieur de Comptabilité', type: 'Accounting', color: '#6366f1' },
-    { id: 'ismai', name: 'ISMAI', fullName: 'Institut Supérieur de Mathématiques Appliquées', type: 'Mathematics', color: '#a855f7' },
-    { id: 'islaib', name: 'ISLAIB', fullName: "Institut Supérieur des Langues Appliquées de Béja", type: 'Languages', color: '#f97316' },
-    { id: 'isgt', name: 'ISGT', fullName: 'Institut Supérieur de Gestion de Tunis', type: 'Management', color: '#84cc16' },
-    { id: 'isams', name: 'ISAMS', fullName: "Institut Supérieur des Arts et Métiers de Sfax", type: 'Arts', color: '#e879f9' },
-    { id: 'isamm', name: 'ISAMM', fullName: "Institut Supérieur des Arts Multimédia de la Manouba", type: 'Multimedia', color: '#fb923c' },
-    { id: 'islt', name: 'ISLT', fullName: "Institut Supérieur des Langues de Tunis", type: 'Languages', color: '#38bdf8' },
-    // Business & Commerce
-    { id: 'esct', name: 'ESCT', fullName: 'École Supérieure de Commerce de Tunis', type: 'Business', color: '#f97316' },
-    { id: 'ihect', name: 'IHECT', fullName: "Institut des Hautes Études Commerciales de Tunis", type: 'Business', color: '#fbbf24' },
-    // Preparatory
-    { id: 'ipein', name: 'IPEIN', fullName: "Institut Préparatoire aux Études d'Ingénieurs de Nabeul", type: 'Preparatory', color: '#0ea5e9' },
-    { id: 'ipeib', name: 'IPEIB', fullName: "Institut Préparatoire aux Études d'Ingénieurs de Bizerte", type: 'Preparatory', color: '#22d3ee' },
-    { id: 'ipeis', name: 'IPEIS', fullName: "Institut Préparatoire aux Études d'Ingénieurs de Sfax", type: 'Preparatory', color: '#67e8f9' },
-    // Technology
-    { id: 'isett', name: 'ISETT', fullName: "Institut Supérieur des Études Technologiques de Tunis", type: 'Technology', color: '#4ade80' },
-    { id: 'isetjd', name: 'ISETJD', fullName: "Institut Supérieur des Études Technologiques de Jendouba", type: 'Technology', color: '#86efac' },
-    { id: 'isetbz', name: 'ISETBZ', fullName: "Institut Supérieur des Études Technologiques de Bizerte", type: 'Technology', color: '#a3e635' },
-    // Additional
-    { id: 'esstt', name: 'ESSTT', fullName: 'École Supérieure des Sciences et Techniques de Tunis', type: 'Sciences', color: '#2dd4bf' },
-    { id: 'issbat', name: 'ISSBAT', fullName: "Institut Supérieur des Sciences Biologiques de Tunis", type: 'Biology', color: '#4f46e5' },
-    { id: 'isbm', name: 'ISBM', fullName: 'Institut Supérieur de Biologie de la Marsa', type: 'Biology', color: '#7c3aed' },
+    { id: 'ept', name: 'EPT', fullName: 'Polytechnic School of Tunisia', type: 'Engineering', color: '#1B365D' },
+    { id: 'insat', name: 'INSAT', fullName: 'National Institute of Applied Science and Technology', type: 'Technology', color: '#465F88' },
+    { id: 'enib', name: 'ENIB', fullName: 'National Engineering School of Bizerte', type: 'Engineering', color: '#06b6d4' },
+    { id: 'enstab', name: 'ENSTAB', fullName: 'National School of Sciences and Technologies of Borj Cedria', type: 'Technology', color: '#0d9488' },
+    { id: 'supcom', name: 'SUP’COM', fullName: 'Higher School of Communications of Tunis', type: 'Communications', color: '#f59e0b' },
+    { id: 'essai', name: 'ESSAI', fullName: 'Higher School of Statistics and Information Analysis', type: 'Statistics', color: '#10b981' },
+    { id: 'iheccarthage', name: 'IHEC Carthage', fullName: 'Institute of Higher Commercial Studies of Carthage', type: 'Business', color: '#34d399' },
+    { id: 'cbs', name: 'CBS', fullName: 'Carthage Business School', type: 'Business', color: '#818cf8' },
+    { id: 'ipest', name: 'IPEST', fullName: 'Preparatory Institute for Scientific and Technical Studies', type: 'Preparatory', color: '#a78bfa' },
+    { id: 'ipein', name: 'IPEIN', fullName: 'Preparatory Engineering Institute of Nabeul', type: 'Preparatory', color: '#f43f5e' },
+    { id: 'ipeib', name: 'IPEIB', fullName: 'Preparatory Engineering Institute of Bizerte', type: 'Preparatory', color: '#ef4444' },
+    { id: 'fsjpst', name: 'FSJPST', fullName: 'Faculty of Legal, Political and Social Sciences of Tunis', type: 'Law', color: '#ec4899' },
+    { id: 'fsb', name: 'FSB', fullName: 'Faculty of Sciences of Bizerte', type: 'Sciences', color: '#14b8a6' },
+    { id: 'fsegn', name: 'FSEGN', fullName: 'Faculty of Economic Sciences and Management of Nabeul', type: 'Economics', color: '#6366f1' },
+    { id: 'enau', name: 'ENAU', fullName: 'National School of Architecture and Urbanism', type: 'Architecture', color: '#a855f7' },
+    { id: 'isban', name: 'ISBAN', fullName: 'Higher Institute of Fine Arts of Nabeul', type: 'Arts', color: '#f97316' },
+    { id: 'isamm', name: 'ISAMM', fullName: 'Higher Institute of Audiovisual and Cinema', type: 'Multimedia', color: '#84cc16' },
+    { id: 'islt', name: 'ISLT', fullName: 'Higher Institute of Languages of Tunis', type: 'Languages', color: '#e879f9' },
+    { id: 'islan', name: 'ISLAN', fullName: 'Higher Institute of Applied Languages and Computer Science of Nabeul', type: 'Computer Science', color: '#fb923c' },
+    { id: 'isteub', name: 'ISTEUB', fullName: 'Higher Institute of Environment Urbanism and Building Technologies', type: 'Environment', color: '#38bdf8' },
+    { id: 'isste', name: 'ISSTE', fullName: 'Higher Institute of Sciences and Technology of Environment', type: 'Environment', color: '#f97316' },
+    { id: 'issatmateur', name: 'ISSAT Mateur', fullName: 'Higher Institute of Applied Sciences and Technology of Mateur', type: 'Applied Sciences', color: '#fbbf24' },
+    { id: 'inat', name: 'INAT', fullName: 'National Agronomic Institute of Tunisia', type: 'Agronomics', color: '#0ea5e9' },
+    { id: 'isi', name: 'ISI', fullName: 'Higher Institute of Computer Science', type: 'Computer Science', color: '#22d3ee' },
+    { id: 'isam', name: 'ISAM', fullName: 'Higher Institute of Multimedia Arts of Manouba', type: 'Multimedia', color: '#67e8f9' },
+    { id: 'isgbizerte', name: 'ISG Bizerte', fullName: 'Higher Institute of Management of Bizerte', type: 'Management', color: '#4ade80' },
+    { id: 'isgnabeul', name: 'ISG Nabeul', fullName: 'Higher Institute of Business Administration of Nabeul', type: 'Management', color: '#86efac' },
   ];
 
   // Seed-based pseudo-random for consistency
@@ -194,6 +183,35 @@ const DataEngine = (() => {
     return { totalStudents, avgGradRate, avgDropout, totalBudget, totalSpent, totalFaculty, totalPubs, avgESG, avgHealth, avgEmployability, totalPartnerships };
   }
 
+  // --- NEW MOCK DATA: Events, Connections, News ---
+  const mockEvents = [
+    { id: 'e1', title: 'AI in Healthcare Symposium', date: new Date(Date.now() + 86400000 * 5).toISOString(), status: 'upcoming', location: 'FMT Campus', description: 'Exploring the future of diagnostic AI.', institutions: ['fmt', 'insat'], roleTarget: 'Researcher' },
+    { id: 'e2', title: 'Student Hackathon 2026', date: new Date(Date.now() + 86400000 * 12).toISOString(), status: 'upcoming', location: 'INSAT Hub', description: '48-hour coding challenge focused on smart cities.', institutions: ['insat', 'enau'], roleTarget: 'Student' },
+    { id: 'e3', title: 'Industry Partnership Summit', date: new Date(Date.now() + 86400000 * 20).toISOString(), status: 'upcoming', location: 'UCAR Main Hall', description: 'Connecting academic research with industry needs.', institutions: ['ept', 'supcom'], roleTarget: 'Partner' },
+    { id: 'e4', title: 'Green Tech Workshop', date: new Date(Date.now() - 86400000 * 3).toISOString(), status: 'completed', location: 'ISA Chott Meriem', description: 'Sustainable agriculture AI models.', institutions: ['isa', 'ensi'], roleTarget: 'Student' },
+    { id: 'e5', title: 'National PhD Forum', date: new Date(Date.now() - 86400000 * 15).toISOString(), status: 'completed', location: 'FST Auditorium', description: 'Showcase of doctoral research across UCAR.', institutions: ['fst', 'enit'], roleTarget: 'Researcher' }
+  ];
+
+  const mockConnections = [
+    { id: 'c1', instA: 'insat', instB: 'ept', type: 'research', strength: 85, projects: 12, label: 'Strong' },
+    { id: 'c2', instA: 'fmt', instB: 'fst', type: 'academic', strength: 75, projects: 8, label: 'Strong' },
+    { id: 'c3', instA: 'supcom', instB: 'ensi', type: 'innovation', strength: 92, projects: 15, label: 'Strong' },
+    { id: 'c4', instA: 'enau', instB: 'isg', type: 'research', strength: 55, projects: 4, label: 'Active' },
+    { id: 'c5', instA: 'isb', instB: 'ipein', type: 'academic', strength: 45, projects: 2, label: 'Active' },
+    { id: 'c6', instA: 'fst', instB: 'insat', type: 'innovation', strength: 30, projects: 1, label: 'Emerging' }
+  ];
+
+  const mockNews = [
+    { id: 'n1', title: 'UCAR Receives $5M AI Grant', date: new Date(Date.now() - 86400000 * 2).toISOString(), category: 'Funding', summary: 'The government has awarded a major grant to boost AI infrastructure.', source: 'UCAR Press' },
+    { id: 'n2', title: 'New Joint Degree in Data Science', date: new Date(Date.now() - 86400000 * 5).toISOString(), category: 'Academics', summary: 'INSAT and FST launch a new collaborative master program.', source: 'Academic Board' },
+    { id: 'n3', title: 'Breakthrough in Solar Cell Research', date: new Date(Date.now() - 86400000 * 8).toISOString(), category: 'Research', summary: 'EPT researchers publish groundbreaking findings in Nature.', source: 'Science Today' },
+    { id: 'n4', title: 'Campus Sustainability Initiative Reaches Goal', date: new Date(Date.now() - 86400000 * 12).toISOString(), category: 'ESG', summary: 'Solar panels installed across 5 major campuses.', source: 'UCAR Newsletter' }
+  ];
+
+  function getEvents() { return mockEvents; }
+  function getConnections() { return mockConnections; }
+  function getNews() { return mockNews; }
+
   // Get institution by ID
   function getInstitution(id) { return data.find(d => d.id === id); }
 
@@ -243,5 +261,95 @@ const DataEngine = (() => {
     });
   }
 
-  return { institutions: data, getGlobalKPIs, getInstitution, sortedBy, getAlerts, genTimeSeries };
+  // --- PERSISTENCE (Backend-first, localStorage fallback) ---
+  const API_BASE = window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1') 
+    ? window.location.origin 
+    : 'http://localhost:8000'; // Default to localhost:8000 if opened via file://
+
+  function saveState() {
+    const payload = { institutions: data };
+    
+    // 1) Fallback to localStorage
+    try {
+      localStorage.setItem('ucar_state', JSON.stringify(payload));
+      console.log('[DataEngine] State saved to localStorage');
+    } catch (e) { console.warn("Save failed", e); }
+
+    // 2) Push to backend (databa.json)
+    fetch(API_BASE + '/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) console.log('[DataEngine] State saved to databa.json');
+      else console.warn('[DataEngine] Backend save failed:', res.error);
+    })
+    .catch(err => {
+      console.warn('[DataEngine] Backend unreachable for save:', err);
+    });
+  }
+
+  async function loadState() {
+    // Try backend first
+    try {
+      const resp = await fetch(API_BASE + '/api/state');
+      if (resp.ok) {
+        const state = await resp.json();
+        if (state && state.institutions && state.institutions.length > 0) {
+          data.length = 0;
+          data.push(...state.institutions);
+          console.log('[DataEngine] State loaded from databa.json (' + data.length + ' institutions)');
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('[DataEngine] Backend unreachable, trying localStorage...', e);
+    }
+
+    // Fallback to localStorage
+    try {
+      const raw = localStorage.getItem('ucar_state');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.institutions && parsed.institutions.length > 0) {
+          data.length = 0;
+          data.push(...parsed.institutions);
+          console.log('[DataEngine] Restored saved state from localStorage (' + data.length + ' institutions)');
+          return true;
+        }
+      }
+    } catch (e) { console.warn("Load failed", e); }
+    return false;
+  }
+
+  function clearState() {
+    localStorage.removeItem('ucar_state');
+    console.log('[DataEngine] Saved state cleared');
+  }
+
+  function updateBudget(instId, newBudget) {
+    const inst = getInstitution(instId);
+    if (inst && !isNaN(newBudget)) {
+      inst.finance.budgetAllocated = parseFloat(newBudget);
+      saveState();
+    }
+  }
+
+  return { 
+    institutions: data, 
+    getGlobalKPIs, 
+    getInstitution, 
+    sortedBy, 
+    getAlerts, 
+    genTimeSeries,
+    saveState,
+    loadState,
+    clearState,
+    updateBudget,
+    getEvents,
+    getConnections,
+    getNews
+  };
 })();

@@ -23,6 +23,24 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="UCAR Document Intelligence API", version="4.0.0")
 
+import smtplib
+import random
+from email.message import EmailMessage
+
+# Load .env manually since python-dotenv might not be installed
+ENV_VARS = {}
+env_path = Path('.env')
+if env_path.exists():
+    with open(env_path, 'r', encoding='utf-8') as f:
+        for line in f:
+            if '=' in line and not line.strip().startswith('#'):
+                k, v = line.strip().split('=', 1)
+                ENV_VARS[k.strip()] = v.strip()
+
+# Verification codes in-memory store
+# format: { "user@email.com": "123456" }
+verification_codes = {}
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
@@ -53,6 +71,35 @@ extraction_history = []
 
 FAST_MODEL = 'open-mistral-nemo'
 VISION_MODEL = 'pixtral-12b-2409'
+
+# ── Persistent Storage (databa.json + uploads/) ──────────────────────
+BASE_DIR = Path(__file__).parent
+DB_PATH = BASE_DIR / "databa.json"
+UPLOADS_DIR = BASE_DIR / "uploads"
+UPLOADS_DIR.mkdir(exist_ok=True)
+
+def db_read():
+    """Read the full state from databa.json. Returns empty dict if missing."""
+    if DB_PATH.exists():
+        try:
+            with open(DB_PATH, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            logger.warning(f"Failed to read databa.json: {e}")
+    return {}
+
+def db_write(state: dict):
+    """Write the full state to databa.json atomically."""
+    try:
+        tmp = DB_PATH.with_suffix('.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+        tmp.replace(DB_PATH)
+        logger.info(f"State saved to databa.json ({len(json.dumps(state))//1024}KB)")
+    except Exception as e:
+        logger.error(f"Failed to write databa.json: {e}")
+
+logger.info(f"Storage: {DB_PATH}  |  Uploads: {UPLOADS_DIR}")
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -412,11 +459,17 @@ async def upload_document(
     file: UploadFile = File(...),
     institution_id: str = Form("auto")
 ):
-    """Upload a document and extract KPIs using 3-layer Mistral AI pipeline."""
-    tmp_dir = tempfile.mkdtemp()
-    tmp_path = os.path.join(tmp_dir, file.filename)
-    with open(tmp_path, 'wb') as f:
+    """Upload a document and extract KPIs using 3-layer Mistral AI pipeline.
+    Files are permanently saved to the uploads/ directory."""
+    import datetime as _dt
+
+    # ── Save file permanently to uploads/ ─────────────────────────────
+    timestamp = _dt.datetime.now().strftime('%Y%m%d_%H%M%S')
+    safe_name = f"{timestamp}_{file.filename}"
+    permanent_path = UPLOADS_DIR / safe_name
+    with open(permanent_path, 'wb') as f:
         shutil.copyfileobj(file.file, f)
+    logger.info(f"File saved permanently: {permanent_path}")
 
     try:
         import time
@@ -424,7 +477,7 @@ async def upload_document(
         last_error = None
         for attempt in range(3):
             try:
-                result = await process_document(tmp_path)
+                result = await process_document(str(permanent_path))
                 break
             except Exception as e:
                 last_error = e
@@ -438,27 +491,28 @@ async def upload_document(
         extraction = result['extraction']
         flagged = result.get('flagged_values', [])
 
-        # Auto-detect institution
+        # Auto-detect institution (updated for new UCAR institution list)
         inst_id = institution_id if institution_id != "auto" else None
         if not inst_id and extraction.get('institution'):
             inst_name = extraction['institution'].upper()
-            for known_id in ['enit','ensi','ensit','enicarthage','fsjegj','fsbjz','fstsbz','fdsp','fshs','fmdt',
-                             'issat','isbst','issep','iscae','ismai','islaib','isgt','isams','isamm','islt',
-                             'esct','ihect','ipein','ipeib','ipeis','isett','isetjd','isetbz','esstt','issbat','isbm']:
+            for known_id in ['ept','insat','enib','enstab','supcom','essai','iheccarthage','cbs',
+                             'ipest','ipein','ipeib','fsjpst','fsb','fsegn','enau','isban','isamm','islt',
+                             'islan','isteub','isste','issatmateur','inat','isi','isam','isgbizerte','isgnabeul']:
                 if known_id.upper() in inst_name or inst_name in known_id.upper():
                     inst_id = known_id
                     break
         if not inst_id:
-            inst_id = 'enit'
+            inst_id = 'ept'
 
-        # Store
+        # Store in memory
         if inst_id not in kpi_store:
             kpi_store[inst_id] = []
         kpi_store[inst_id].append({
             'file': result['file_name'],
+            'saved_as': safe_name,
             'extraction': extraction,
             'flagged': flagged,
-            'timestamp': __import__('datetime').datetime.now().isoformat()
+            'timestamp': _dt.datetime.now().isoformat()
         })
 
         # Build KPI update map for frontend
@@ -469,20 +523,38 @@ async def upload_document(
             if mapping and val is not None:
                 kpi_updates[mapping] = val
 
-        extraction_history.append({
+        extraction_record = {
             'institution_id': inst_id,
             'file_name': result['file_name'],
+            'saved_as': safe_name,
             'kpi_count': len(extraction.get('kpis', [])),
             'flagged_count': len(flagged),
             'document_type': extraction.get('document_type', 'unknown'),
-            'timestamp': __import__('datetime').datetime.now().isoformat()
+            'timestamp': _dt.datetime.now().isoformat()
+        }
+        extraction_history.append(extraction_record)
+
+        # ── Persist extraction to databa.json ─────────────────────────
+        db_state = db_read()
+        if 'extractions' not in db_state:
+            db_state['extractions'] = []
+        db_state['extractions'].append(extraction_record)
+        if 'upload_log' not in db_state:
+            db_state['upload_log'] = []
+        db_state['upload_log'].append({
+            'original_name': file.filename,
+            'saved_as': safe_name,
+            'institution_id': inst_id,
+            'timestamp': _dt.datetime.now().isoformat()
         })
+        db_write(db_state)
 
         return JSONResponse({
             'success': True,
             'pipeline_version': '4.0 (3-layer accuracy)',
             'institution_id': inst_id,
             'file_name': result['file_name'],
+            'saved_as': safe_name,
             'file_type': result['file_type'],
             'document_type': extraction.get('document_type', 'unknown'),
             'language': extraction.get('language', 'unknown'),
@@ -498,8 +570,6 @@ async def upload_document(
     except Exception as e:
         logger.error(f'Pipeline error: {e}')
         return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 @app.get("/api/extractions")
@@ -515,12 +585,137 @@ async def get_institution_kpis(institution_id: str):
     })
 
 
+# ══════════════════════════════════════════════════════════════════════
+#  State Persistence Endpoints (databa.json)
+# ══════════════════════════════════════════════════════════════════════
+
+@app.get("/api/state")
+async def get_state():
+    """Return the full persisted state from databa.json."""
+    state = db_read()
+    return JSONResponse(state if state else {'institutions': [], 'extractions': [], 'upload_log': []})
+
+
+from starlette.requests import Request as StarletteRequest
+
+@app.post("/api/state")
+async def save_state(request: StarletteRequest):
+    """Save the full frontend state to databa.json."""
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({'success': False, 'error': 'Invalid JSON body'}, status_code=400)
+    if not body:
+        return JSONResponse({'success': False, 'error': 'Empty body'}, status_code=400)
+    
+    # Merge frontend institutions into existing state
+    db_state = db_read()
+    if 'institutions' in body:
+        db_state['institutions'] = body['institutions']
+    else:
+        # Fallback if frontend sends raw array or weird format
+        db_state['institutions'] = body.get('data', body)
+        
+    db_write(db_state)
+    return JSONResponse({'success': True, 'message': 'State saved to databa.json'})
+
+
+@app.get("/api/uploads")
+async def list_uploads():
+    """List all permanently saved uploaded files."""
+    files = []
+    for f in sorted(UPLOADS_DIR.iterdir()):
+        if f.is_file():
+            files.append({
+                'name': f.name,
+                'size_kb': round(f.stat().st_size / 1024, 1),
+                'modified': f.stat().st_mtime
+            })
+    return JSONResponse({'uploads': files, 'count': len(files)})
+
+
+# ══════════════════════════════════════════════════════════════════════
+#  Authentication Endpoints
+# ══════════════════════════════════════════════════════════════════════
+
+@app.post("/api/auth/send-code")
+async def send_verification_code(request: StarletteRequest):
+    try:
+        body = await request.json()
+        target_email = body.get('email')
+        if not target_email:
+            return JSONResponse({'success': False, 'error': 'Email is required'}, status_code=400)
+
+        # Generate a 6-digit code
+        code = f"{random.randint(0, 999999):06d}"
+        
+        # Save it in memory
+        verification_codes[target_email.lower()] = code
+
+        sender_email = ENV_VARS.get('SMTP_EMAIL')
+        sender_password = ENV_VARS.get('SMTP_PASSWORD')
+
+        if not sender_email or not sender_password or sender_password == "YOUR_APP_PASSWORD_HERE":
+            # If SMTP is not configured properly, just log it and simulate success (for development)
+            logger.info(f"SIMULATED EMAIL to {target_email}: Your verification code is {code}")
+            return JSONResponse({'success': True, 'message': 'Code generated (Simulated due to missing SMTP config)'})
+
+        # Send actual email
+        msg = EmailMessage()
+        msg.set_content(f"Your UCAR Control Tower verification code is: {code}\n\nPlease enter this code to securely sign in.")
+        msg['Subject'] = 'UCAR Verification Code'
+        msg['From'] = f"UCAR Control Tower <{sender_email}>"
+        msg['To'] = target_email
+
+        # Connect to Gmail SMTP
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
+            server.login(sender_email, sender_password)
+            server.send_message(msg)
+
+        logger.info(f"Verification code sent to {target_email}")
+        return JSONResponse({'success': True, 'message': 'Verification code sent to email'})
+
+    except Exception as e:
+        logger.error(f"Error sending email: {e}")
+        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
+
+
+@app.post("/api/auth/verify-code")
+async def verify_auth_code(request: StarletteRequest):
+    try:
+        body = await request.json()
+        email = body.get('email', '').lower()
+        code = body.get('code')
+
+        if not email or not code:
+            return JSONResponse({'success': False, 'error': 'Email and code are required'}, status_code=400)
+
+        stored_code = verification_codes.get(email)
+        
+        if not stored_code:
+            return JSONResponse({'success': False, 'error': 'No pending verification for this email'}, status_code=400)
+
+        if stored_code != code:
+            return JSONResponse({'success': False, 'error': 'Invalid verification code'}, status_code=400)
+
+        # Code matches, remove it from memory so it can't be reused
+        del verification_codes[email]
+
+        return JSONResponse({'success': True, 'message': 'Successfully verified'})
+
+    except Exception as e:
+        logger.error(f"Error verifying code: {e}")
+        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
+
+
 # ── Serve static frontend ────────────────────────────────────────────
 app.mount("/", StaticFiles(directory=".", html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn
-    print("[UCAR] Document Intelligence Server v4 (3-Layer Accuracy)")
-    print("   Frontend: http://localhost:8000")
-    print("   API docs: http://localhost:8000/docs")
+    print("[UCAR] Document Intelligence Server v4 (3-Layer Accuracy + Persistent Storage)")
+    print("   Frontend:  http://localhost:8000")
+    print("   API docs:  http://localhost:8000/docs")
+    print(f"   Database:  {DB_PATH}")
+    print(f"   Uploads:   {UPLOADS_DIR}")
     uvicorn.run(app, host="0.0.0.0", port=8000)

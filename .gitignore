@@ -1,0 +1,6 @@
+.env
+__pycache__/
+uploads/
+temp_hack1/
+uni-insight-temp/
+*.zip

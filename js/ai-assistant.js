@@ -62,6 +62,8 @@ const AIAssistant = (() => {
     const numMatch = lower.match(/top\s*(\d+)|(\d+)\s*(?:best|worst|top|bottom)/);
     if (numMatch) entities.count = parseInt(numMatch[1] || numMatch[2]);
 
+    entities.isGeneral = !!lower.match(/overview|summary|all|total|network|ucar|global/);
+
     return entities;
   }
 
@@ -173,7 +175,15 @@ const AIAssistant = (() => {
   }
 
   function handlePrediction(entities, kpi) {
-    const inst = entities.institutions[0] || DataEngine.institutions[0];
+    const user = Auth.getUser();
+    let inst = entities.institutions[0];
+    
+    if (user && user.role === 'institution_user') {
+      inst = DataEngine.getInstitution(user.institution);
+    } else if (!inst) {
+      inst = DataEngine.institutions[0];
+    }
+    
     const trendData = kpi === 'students' ? inst.academic.studentsTrend :
                       kpi === 'graduationRate' ? inst.academic.graduationTrend :
                       kpi === 'esgScore' ? inst.esg.esgTrend :
@@ -201,8 +211,23 @@ const AIAssistant = (() => {
   }
 
   function handleAlerts() {
-    const alerts = DataEngine.getAlerts().slice(0, 5);
-    let html = `<strong>🚨 Current Active Alerts (${DataEngine.getAlerts().length} total)</strong><br><br>`;
+    const user = Auth.getUser();
+    let alerts = DataEngine.getAlerts();
+    
+    if (user && user.role === 'institution_user') {
+      const myInst = DataEngine.getInstitution(user.institution);
+      alerts = alerts.filter(a => a.institution === myInst.name);
+    }
+    
+    alerts = alerts.slice(0, 5);
+    
+    let html = `<strong>🚨 Current Active Alerts (${alerts.length} total)</strong><br><br>`;
+    
+    if (alerts.length === 0) {
+      html += `✅ No active alerts at this time.`;
+      return { html, type: 'rich' };
+    }
+    
     alerts.forEach(a => {
       const icon = a.severity === 'critical' ? '🔴' : a.severity === 'warning' ? '🟡' : '🔵';
       html += `${icon} <strong>${a.title}</strong><br><span style="color:#94a3b8">${a.institution} — ${a.category}</span><br><br>`;
@@ -212,6 +237,15 @@ const AIAssistant = (() => {
   }
 
   function handleReport() {
+    const user = Auth.getUser();
+    if (user && user.role === 'institution_user') {
+      const myInst = DataEngine.getInstitution(user.institution);
+      let html = `<strong>📄 Report Generation</strong><br><br>`;
+      html += `I can generate reports specifically for <strong>${myInst.name}</strong>.<br><br>`;
+      html += `<em>Click the "Export Report" button in your dashboard.</em>`;
+      return { html, type: 'rich' };
+    }
+
     let html = `<strong>📄 Report Generation</strong><br><br>`;
     html += `I can generate the following reports:<br><br>`;
     html += `1. 📊 <strong>Executive Summary</strong> — Full UCAR overview<br>`;
@@ -223,7 +257,13 @@ const AIAssistant = (() => {
   }
 
   function handleRecommendation(entities) {
-    const inst = entities.institutions[0];
+    const user = Auth.getUser();
+    let inst = entities.institutions[0];
+    
+    if (user && user.role === 'institution_user') {
+      inst = DataEngine.getInstitution(user.institution);
+    }
+
     let html = '';
     if (inst) {
       html = `<strong>💡 AI Recommendations for ${inst.name}</strong><br><br>`;
@@ -252,8 +292,42 @@ const AIAssistant = (() => {
   }
 
   function handleQuery(entities, kpi, input) {
+    const user = Auth.getUser();
+
+    // If an institution user, force single institution view
+    if (user && user.role === 'institution_user') {
+       if (entities.institutions.length === 0) {
+          entities.institutions = [DataEngine.getInstitution(user.institution)];
+       }
+    }
+
     if (entities.institutions.length === 1) {
       const d = entities.institutions[0];
+      const requestedKpi = entities.kpis[0];
+
+      // If a specific KPI was asked, give a direct, exact answer without fluff
+      if (requestedKpi) {
+        const val = getKPIValue(d, requestedKpi);
+        const getKpiLabel = (k) => {
+          const labels = {
+            students: "number of students",
+            graduationRate: "graduation rate",
+            dropoutRate: "dropout rate",
+            passRate: "pass rate",
+            budget: "allocated budget",
+            faculty: "number of faculty members",
+            publications: "number of publications",
+            patents: "number of patents",
+            esgScore: "ESG score",
+            healthScore: "health score"
+          };
+          return labels[k] || k;
+        };
+        let html = `For <strong>${d.name}</strong>, the ${getKpiLabel(requestedKpi)} is <strong>${formatKPIValue(requestedKpi, val)}</strong>.`;
+        return { html, type: 'rich' };
+      }
+
+      // Fallback: general institution overview
       let html = `<strong>📋 ${d.fullName} (${d.name})</strong><br>`;
       html += `<em>${d.type}</em><br><br>`;
       html += `<table class="chat-inline-table">`;
@@ -384,12 +458,47 @@ const AIAssistant = (() => {
     input.value = '';
     showTyping();
 
+    const user = Auth.getUser();
+    const intent = classifyIntent(text);
+    const entities = extractEntities(text);
+
+    // 1. Out-of-database validation
+    if (entities.kpis.length === 0 && entities.institutions.length === 0 && !entities.isGeneral && intent === 'query') {
+      setTimeout(() => {
+        removeTyping();
+        addMessage('ai', 'I do not have the information required to answer your question.');
+      }, 600);
+      return;
+    }
+
+    // 2. Role-based access control validation
+    if (user && user.role === 'institution_user') {
+      const myInstId = user.institution;
+      const myInst = DataEngine.getInstitution(myInstId);
+      
+      const askedOther = entities.institutions.some(i => i.id !== myInstId);
+      if (askedOther || intent === 'ranking' || intent === 'comparison') {
+        setTimeout(() => {
+          removeTyping();
+          addMessage('ai', `I do not have the information required to answer. You can only view information regarding ${myInst.name}.`);
+        }, 600);
+        return;
+      }
+    }
+
+    // Context for backend RAG
+    let backendText = text;
+    if (user && user.role === 'institution_user') {
+      const myInst = DataEngine.getInstitution(user.institution);
+      backendText += ` (Context: I am strictly an administrator for ${myInst.name}. Only provide data for ${myInst.name}.)`;
+    }
+
     try {
       // Attempt to contact the Flask RAG Bridge
       const response = await fetch('http://localhost:5000/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, sessionId: 'ucar-dashboard-session' })
+        body: JSON.stringify({ message: backendText, sessionId: 'ucar-dashboard-session' })
       });
       
       if (!response.ok) throw new Error('Network response was not ok');

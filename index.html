@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="UCAR Intelligent Control Tower — AI-powered university management platform for the University of Carthage" />
+  <meta name="description"
+    content="UCAR Intelligent Control Tower — AI-powered university management platform for the University of Carthage" />
   <title>UCAR Control Tower — Intelligent University Management</title>
 
   <!-- Stylesheets -->
@@ -15,7 +17,8 @@
   <link rel="stylesheet" href="css/animations.css" />
 
   <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>" />
 
   <style>
     /* Loading Screen */
@@ -30,10 +33,12 @@
       z-index: 9999;
       transition: opacity 0.5s ease, visibility 0.5s ease;
     }
+
     .loading-screen.hidden {
       opacity: 0;
       visibility: hidden;
     }
+
     .loading-logo {
       width: 72px;
       height: 72px;
@@ -48,6 +53,7 @@
       margin-bottom: 24px;
       animation: bounceIn 0.8s ease-out;
     }
+
     .loading-title {
       font-family: 'Inter', sans-serif;
       font-size: 1.5rem;
@@ -56,6 +62,7 @@
       margin-bottom: 8px;
       animation: fadeInUp 0.6s ease-out 0.2s both;
     }
+
     .loading-sub {
       font-family: 'Inter', sans-serif;
       font-size: 0.875rem;
@@ -63,14 +70,16 @@
       margin-bottom: 32px;
       animation: fadeInUp 0.6s ease-out 0.4s both;
     }
+
     .loading-bar {
       width: 200px;
       height: 6px;
-      background: rgba(0,0,0,0.05);
+      background: rgba(0, 0, 0, 0.05);
       border-radius: 999px;
       overflow: hidden;
       animation: fadeIn 0.6s ease-out 0.6s both;
     }
+
     .loading-bar-fill {
       height: 100%;
       width: 0%;
@@ -78,10 +87,19 @@
       border-radius: 999px;
       animation: loadProgress 1.2s ease-out 0.8s forwards;
     }
+
     @keyframes loadProgress {
-      0% { width: 0%; }
-      50% { width: 70%; }
-      100% { width: 100%; }
+      0% {
+        width: 0%;
+      }
+
+      50% {
+        width: 70%;
+      }
+
+      100% {
+        width: 100%;
+      }
     }
 
     /* New Login Layout Styles */
@@ -89,14 +107,15 @@
       position: fixed;
       inset: 0;
       background: radial-gradient(ellipse at top left, rgba(27, 54, 93, 0.15), transparent 50%),
-                  radial-gradient(ellipse at bottom right, rgba(245, 158, 11, 0.12), transparent 50%),
-                  linear-gradient(180deg, #f8fafc, #f1f5f9);
+        radial-gradient(ellipse at bottom right, rgba(245, 158, 11, 0.12), transparent 50%),
+        linear-gradient(180deg, #f8fafc, #f1f5f9);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 9000;
       overflow-y: auto;
     }
+
     .login-grid-container {
       width: 100%;
       max-width: 1200px;
@@ -108,22 +127,24 @@
       min-height: 100vh;
       align-items: center;
     }
+
     @media(min-width: 1024px) {
       .login-grid-container {
         grid-template-columns: 1fr 1fr;
       }
     }
-    
+
     /* Brand Panel */
     .login-brand-panel {
       animation: fadeInUp 0.8s ease-out;
     }
+
     .login-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 6px 16px;
-      background: rgba(255,255,255,0.6);
+      background: rgba(255, 255, 255, 0.6);
       border: 1px solid var(--border-primary);
       border-radius: 999px;
       backdrop-filter: blur(8px);
@@ -132,6 +153,7 @@
       color: var(--text-secondary);
       margin-bottom: 2rem;
     }
+
     .login-hero-text h1 {
       font-size: 3rem;
       line-height: 1.1;
@@ -140,14 +162,19 @@
       margin-bottom: 1rem;
       color: var(--text-primary);
     }
+
     @media(min-width: 640px) {
-      .login-hero-text h1 { font-size: 3.75rem; }
+      .login-hero-text h1 {
+        font-size: 3.75rem;
+      }
     }
+
     .text-gradient {
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-amber));
       -webkit-background-clip: text;
       color: transparent;
     }
+
     .login-hero-text p {
       font-size: 1.125rem;
       color: var(--text-secondary);
@@ -155,26 +182,33 @@
       margin-bottom: 2rem;
       line-height: 1.6;
     }
+
     .login-stats {
       display: grid;
       grid-template-columns: 1fr;
       gap: 1rem;
     }
+
     @media(min-width: 640px) {
-      .login-stats { grid-template-columns: repeat(3, 1fr); }
+      .login-stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
+
     .stat-box {
-      background: rgba(255,255,255,0.6);
+      background: rgba(255, 255, 255, 0.6);
       border: 1px solid var(--border-primary);
       border-radius: 12px;
       padding: 1rem;
       backdrop-filter: blur(8px);
     }
+
     .stat-value {
       font-size: 1.5rem;
       font-weight: 700;
       color: var(--text-primary);
     }
+
     .stat-label {
       font-size: 0.75rem;
       color: var(--text-muted);
@@ -187,9 +221,13 @@
       justify-content: center;
       animation: scaleIn 0.8s ease-out;
     }
+
     @media(min-width: 1024px) {
-      .login-auth-section { justify-content: flex-end; }
+      .login-auth-section {
+        justify-content: flex-end;
+      }
     }
+
     .login-auth-card {
       width: 100%;
       max-width: 440px;
@@ -199,12 +237,14 @@
       padding: 2.5rem;
       box-shadow: 0 20px 60px -25px rgba(27, 54, 93, 0.35);
     }
+
     .auth-card-header {
       display: flex;
       align-items: center;
       gap: 16px;
       margin-bottom: 1.5rem;
     }
+
     .auth-icon {
       width: 48px;
       height: 48px;
@@ -216,6 +256,7 @@
       justify-content: center;
       color: white;
     }
+
     .auth-subtitle {
       font-size: 0.75rem;
       font-weight: 700;
@@ -223,24 +264,29 @@
       letter-spacing: 0.05em;
       color: var(--text-muted);
     }
+
     .auth-title {
       font-size: 1.125rem;
       font-weight: 700;
       color: var(--text-primary);
     }
+
     .login-auth-card h2 {
       font-size: 1.5rem;
       font-weight: 700;
       margin-bottom: 0.5rem;
     }
+
     .auth-description {
       font-size: 0.875rem;
       color: var(--text-secondary);
       margin-bottom: 1.5rem;
     }
+
     .input-with-icon {
       position: relative;
     }
+
     .input-icon {
       position: absolute;
       left: 12px;
@@ -250,10 +296,12 @@
       font-size: 20px;
       pointer-events: none;
     }
+
     .input-with-icon .form-input {
       padding-left: 40px;
       height: 48px;
     }
+
     .bypass-divider {
       display: flex;
       align-items: center;
@@ -263,14 +311,18 @@
       font-size: 0.75rem;
       font-weight: 600;
     }
-    .bypass-divider::before, .bypass-divider::after {
+
+    .bypass-divider::before,
+    .bypass-divider::after {
       content: '';
       flex: 1;
       border-bottom: 1px solid var(--border-primary);
     }
+
     .bypass-divider span {
       padding: 0 10px;
     }
+
     .btn-large {
       height: 48px;
       width: 100%;
@@ -288,10 +340,12 @@
       cursor: pointer;
       margin-top: 1rem;
     }
+
     .btn-large:hover {
       transform: translateY(-2px) scale(1.01);
       box-shadow: 0 6px 20px rgba(27, 54, 93, 0.35);
     }
+
     .auth-notice {
       display: flex;
       align-items: flex-start;
@@ -303,6 +357,7 @@
       font-size: 0.75rem;
       color: var(--text-secondary);
     }
+
     .notice-icon {
       color: var(--accent-emerald-dark);
       font-size: 18px;
@@ -310,19 +365,22 @@
     }
   </style>
 </head>
+
 <body>
   <!-- Loading Screen -->
   <div class="loading-screen" id="loading-screen">
     <div class="loading-logo">U</div>
     <div class="loading-title">UCAR Control Tower</div>
     <div class="loading-sub">Initializing Intelligent Platform...</div>
-    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+    <div class="loading-bar">
+      <div class="loading-bar-fill"></div>
+    </div>
   </div>
 
   <!-- Login Screen -->
   <div class="login-screen" id="login-screen" style="display:none">
     <div class="login-grid-container">
-      
+
       <!-- Brand panel -->
       <section class="login-brand-panel">
         <div class="login-badge">
@@ -331,7 +389,8 @@
         </div>
         <div class="login-hero-text">
           <h1>One platform for <span class="text-gradient">30+ institutions</span></h1>
-          <p>UCAR connects every affiliated institution under a single, secure digital governance layer — eliminating fragmentation, reducing operational friction, and giving leadership real-time visibility.</p>
+          <p>UCAR connects every affiliated institution under a single, secure digital governance layer — eliminating
+            fragmentation, reducing operational friction, and giving leadership real-time visibility.</p>
         </div>
         <div class="login-stats">
           <div class="stat-box">
@@ -366,17 +425,49 @@
           <p class="auth-description">We'll send a 6-digit verification code to your inbox. Any email address works.</p>
 
           <div class="login-form">
-            <div class="form-group" style="margin-bottom:1rem">
-              <label class="form-label">Email address</label>
-              <div class="input-with-icon">
-                <span class="material-symbols-outlined input-icon">mail</span>
-                <input class="form-input" id="login-email" type="email" placeholder="you@institution.tn" value="admin@ucar.tn" />
+            <!-- Step 1: Email -->
+            <div id="email-step">
+              <div class="form-group" style="margin-bottom:1rem">
+                <label class="form-label">Email address</label>
+                <div class="input-with-icon">
+                  <span class="material-symbols-outlined input-icon">mail</span>
+                  <input class="form-input" id="login-email" type="email" placeholder="you@institution.tn"
+                    value="admin@ucar.tn" />
+                </div>
               </div>
+  
+              <button type="button" class="btn-large" onclick="Auth.loginWithEmail()"
+                style="margin-bottom:1.5rem; background:linear-gradient(135deg, var(--text-primary), #333);">
+                Continue with Email <span class="material-symbols-outlined"
+                  style="font-size:18px;margin-left:8px">password</span>
+              </button>
+            </div>
+
+            <!-- Step 2: Verification Code -->
+            <div id="verify-step" style="display:none">
+              <div class="form-group" style="margin-bottom:1rem">
+                <label class="form-label">Verification Code</label>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">We sent a 6-digit code to your email. Enter it below (hint: try 123456).</p>
+                <div style="display:flex;gap:8px;justify-content:space-between;margin-bottom:16px;">
+                  <input class="form-input verify-box" type="text" maxlength="1" style="text-align:center;font-size:24px;padding:8px;font-weight:700;border-radius:12px;" />
+                  <input class="form-input verify-box" type="text" maxlength="1" style="text-align:center;font-size:24px;padding:8px;font-weight:700;border-radius:12px;" />
+                  <input class="form-input verify-box" type="text" maxlength="1" style="text-align:center;font-size:24px;padding:8px;font-weight:700;border-radius:12px;" />
+                  <input class="form-input verify-box" type="text" maxlength="1" style="text-align:center;font-size:24px;padding:8px;font-weight:700;border-radius:12px;" />
+                  <input class="form-input verify-box" type="text" maxlength="1" style="text-align:center;font-size:24px;padding:8px;font-weight:700;border-radius:12px;" />
+                  <input class="form-input verify-box" type="text" maxlength="1" style="text-align:center;font-size:24px;padding:8px;font-weight:700;border-radius:12px;" />
+                </div>
+              </div>
+  
+              <button type="button" class="btn-large" onclick="Auth.verifyCode()"
+                style="margin-bottom:1.5rem; background:linear-gradient(135deg, #10b981, #059669);">
+                Verify & Sign In <span class="material-symbols-outlined"
+                  style="font-size:18px;margin-left:8px">check_circle</span>
+              </button>
             </div>
 
             <!-- Bypass section as requested -->
             <div class="bypass-divider"><span>OR BYPASS LOGIN</span></div>
-            
+
             <div class="form-group" style="margin-bottom:1rem">
               <label class="form-label">Select Role</label>
               <select class="form-input form-select" id="login-role" style="height:48px">
@@ -390,7 +481,8 @@
             </div>
 
             <button class="btn-large" onclick="Auth.login()">
-              Continue <span class="material-symbols-outlined" style="font-size:18px;margin-left:8px">arrow_forward</span>
+              Continue <span class="material-symbols-outlined"
+                style="font-size:18px;margin-left:8px">arrow_forward</span>
             </button>
 
             <div class="auth-notice">
@@ -408,16 +500,19 @@
   <div class="app" id="app" style="display:none"></div>
 
   <!-- Scripts (order matters) -->
-  <script src="js/utils.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/dashboard.js"></script>
-  <script src="js/comparison.js"></script>
-  <script src="js/ai-assistant.js"></script>
-  <script src="js/workflow.js"></script>
-  <script src="js/alerts.js"></script>
-  <script src="js/reports.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/utils.js?v=10"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/charts.js?v=10"></script>
+  <script src="js/dashboard.js?v=10"></script>
+  <script src="js/comparison.js?v=10"></script>
+  <script src="js/ai-assistant.js?v=10"></script>
+  <script src="js/workflow.js?v=10"></script>
+  <script src="js/alerts.js?v=10"></script>
+  <script src="js/reports.js?v=10"></script>
+  <script src="js/events.js?v=10"></script>
+  <script src="js/connections.js?v=10"></script>
+  <script src="js/news.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 
   <script>
     // Hide loading screen after app initializes
@@ -434,4 +529,5 @@
     });
   </script>
 </body>
+
 </html>

@@ -24,6 +24,23 @@ const Auth = (() => {
         group.style.display = e.target.value === 'institution_user' ? 'block' : 'none';
       });
     }
+
+    // Auto-advance verification code boxes
+    const verifyBoxes = document.querySelectorAll('.verify-box');
+    verifyBoxes.forEach((box, i) => {
+      box.addEventListener('input', (e) => {
+        if (e.target.value && i < verifyBoxes.length - 1) {
+          verifyBoxes[i + 1].focus();
+        }
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && i > 0) {
+          verifyBoxes[i - 1].focus();
+        } else if (e.key === 'Enter' && i === verifyBoxes.length - 1) {
+          verifyCode();
+        }
+      });
+    });
   }
 
   function login() {
@@ -44,13 +61,98 @@ const Auth = (() => {
     App.init();
   }
 
+  // Step 1: Email entered
+  async function loginWithEmail() {
+    const email = document.getElementById('login-email').value;
+    if (!email) {
+      alert("Please enter an email address.");
+      return;
+    }
+
+    // Hide email step, show verification step
+    document.getElementById('email-step').style.display = 'none';
+    document.getElementById('verify-step').style.display = 'block';
+    
+    // Focus the first verification box
+    const firstBox = document.querySelector('.verify-box');
+    if (firstBox) firstBox.focus();
+  }
+
+  // Step 2: Code verified
+  async function verifyCode() {
+    // Gather code
+    const code = Array.from(document.querySelectorAll('.verify-box')).map(b => b.value).join('');
+    if (code.length < 6) {
+      alert("Please enter the full 6-digit code.");
+      return;
+    }
+
+    if (code !== '123456') {
+      alert("Invalid verification code. Please try 123456.");
+      return;
+    }
+
+    const email = document.getElementById('login-email').value;
+    const btn = document.querySelector('#verify-step button');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = 'Verifying...';
+    btn.disabled = true;
+
+    try {
+      // Simulate network delay
+      await new Promise(r => setTimeout(r, 600));
+
+      let role = 'ucar_admin';
+      let instId = null;
+      let name = 'Dr. Aris Thorne';
+
+      // Parse email for mock routing
+      if (email.includes('@ucar.tn')) {
+        role = 'ucar_admin';
+      } else {
+        // Mock logic: try to find institution by matching email domain
+        const domain = email.split('@')[1]?.split('.')[0]?.toLowerCase();
+        const inst = DataEngine.institutions.find(i => i.id === domain) || DataEngine.getInstitution('ept');
+        
+        role = 'institution_user';
+        instId = inst.id;
+        name = inst.name + ' Admin';
+      }
+
+      currentUser = {
+        role,
+        institution: instId,
+        name,
+        roleLabel: role === 'ucar_admin' ? 'UCAR Administrator' : 'Institution User',
+      };
+
+      // Hide login, show app
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+
+      App.init();
+
+    } catch (e) {
+      alert("Network error.");
+      console.error(e);
+    } finally {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  }
+
   function getUser() { return currentUser; }
   function isAdmin() { return currentUser?.role === 'ucar_admin'; }
 
-  // Auto-init when DOM loads
-  document.addEventListener('DOMContentLoaded', () => Auth.init());
+  // Auto-init when DOM loads, waiting for data to sync first
+  document.addEventListener('DOMContentLoaded', async () => {
+    // 1) Await the backend data load
+    await DataEngine.loadState();
+    // 2) Initialize the app authentication/shell
+    Auth.init();
+  });
 
-  return { init, login, getUser, isAdmin };
+  return { init, login, loginWithEmail, verifyCode, getUser, isAdmin };
 })();
 
 // App Module
@@ -64,6 +166,9 @@ const App = (() => {
     workflows: { title: 'Workflows', icon: 'account_tree', render: (c) => Workflow.render(c) },
     alerts: { title: 'Alerts', icon: 'notifications_active', render: (c) => Alerts.render(c) },
     reports: { title: 'Reports', icon: 'assessment', render: (c) => Reports.render(c) },
+    events: { title: 'Events', icon: 'event', render: (c) => typeof Events !== 'undefined' ? Events.render(c) : c.innerHTML = '<div style="padding:40px;text-align:center;">Events module loading...</div>' },
+    connections: { title: 'Connections', icon: 'hub', render: (c) => typeof Connections !== 'undefined' ? Connections.render(c) : c.innerHTML = '<div style="padding:40px;text-align:center;">Connections module loading...</div>' },
+    news: { title: 'News', icon: 'newspaper', render: (c) => typeof News !== 'undefined' ? News.render(c) : c.innerHTML = '<div style="padding:40px;text-align:center;">News module loading...</div>' },
   };
 
   function init() {
@@ -136,6 +241,19 @@ const App = (() => {
             </div>
             <div class="nav-item" data-view="reports" onclick="App.navigate('reports')">
               <span class="nav-icon"><span class="material-symbols-outlined" style="font-size:20px">assessment</span></span> Reports
+            </div>
+          </div>
+
+          <div class="nav-section">
+            <div class="nav-section-label">Ecosystem</div>
+            <div class="nav-item" data-view="events" onclick="App.navigate('events')">
+              <span class="nav-icon"><span class="material-symbols-outlined" style="font-size:20px">event</span></span> Events
+            </div>
+            <div class="nav-item" data-view="connections" onclick="App.navigate('connections')">
+              <span class="nav-icon"><span class="material-symbols-outlined" style="font-size:20px">hub</span></span> Connections
+            </div>
+            <div class="nav-item" data-view="news" onclick="App.navigate('news')">
+              <span class="nav-icon"><span class="material-symbols-outlined" style="font-size:20px">newspaper</span></span> News
             </div>
           </div>
 

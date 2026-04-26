@@ -454,11 +454,11 @@ const Dashboard = (() => {
             <div style="font-size:12px;color:var(--text-secondary)">Graduation Rate</div>
           </div>
         </div>
-        <div class="card col-3" style="display:flex;align-items:center;gap:16px;padding:24px">
+        <div class="card col-3" style="display:flex;align-items:center;gap:16px;padding:24px;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(27,54,93,0.05)'" onmouseout="this.style.background='#fff'" onclick="Dashboard.editBudget('${d.id}')" title="Click to edit budget">
           <div style="width:48px;height:48px;border-radius:50%;background:rgba(245,158,11,0.1);color:#f59e0b;display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined">account_balance_wallet</span></div>
           <div>
-            <div style="font-size:24px;font-weight:700">${Utils.formatCurrency(d.finance.budgetAllocated).replace('TND','')}</div>
-            <div style="font-size:12px;color:var(--text-secondary)">Budget (TND)</div>
+            <div style="font-size:24px;font-weight:700" id="budget-kpi-val">${Utils.formatCurrency(d.finance.budgetAllocated).replace('TND','')}</div>
+            <div style="font-size:12px;color:var(--text-secondary)">Budget (TND) - Click to Edit</div>
           </div>
         </div>
         <div class="card col-3" style="display:flex;align-items:center;gap:16px;padding:24px">
@@ -779,12 +779,17 @@ const Dashboard = (() => {
     // Apply the updates
     applyKPIUpdates(pendingKPIUpdate.instId, pendingKPIUpdate.updates);
     
+    // Save to backend and local storage!
+    if (typeof DataEngine.saveState === 'function') {
+      DataEngine.saveState();
+    }
+    
     // Show success
     const statusEl = Utils.$('#upload-status');
     if (statusEl) {
       statusEl.innerHTML = `
         <span class="material-symbols-outlined" style="font-size:16px;color:#10b981">check_circle</span>
-        <span style="color:#10b981;font-weight:600">✅ KPIs successfully applied to Dashboard.</span>
+        <span style="color:#10b981;font-weight:600">✅ KPIs successfully applied and saved.</span>
       `;
     }
 
@@ -821,7 +826,23 @@ const Dashboard = (() => {
     }
   }
 
+  function editBudget(instId) {
+    const d = DataEngine.getInstitution(instId);
+    if (!d) return;
+    const currentVal = d.finance.budgetAllocated;
+    const input = prompt(`Enter new operating budget for ${d.name} (TND):`, currentVal);
+    
+    if (input !== null && !isNaN(input) && input.trim() !== '') {
+      DataEngine.updateBudget(instId, input);
+      
+      const valEl = Utils.$('#budget-kpi-val');
+      if (valEl) valEl.innerText = Utils.formatCurrency(parseFloat(input)).replace('TND', '').trim();
+      
+      alert(`Budget successfully updated to ${Utils.formatCurrency(parseFloat(input))} and persisted to local storage!`);
+    }
+  }
+
   const logger = { info: (...args) => console.log('[Dashboard]', ...args) };
 
-  return { render, showInstitution, backToGlobal, handleFileUpload, handleFileDrop, confirmKPIUpdate, discardKPIUpdate };
+  return { render, showInstitution, backToGlobal, handleFileUpload, handleFileDrop, confirmKPIUpdate, discardKPIUpdate, editBudget };
 })();
